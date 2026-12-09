@@ -2,15 +2,17 @@
 
 Анимированная ASCII-заставка для Windows 10 и 11 на основе [ASCII Reef](https://github.com/SysAdminDoc/ascii-reef). Пять нитей разноцветных огней мерцают среди еловых веток. На макушке светится золотая звезда, под ёлкой лежат подарки, а за ней идёт снег. Сцена рисуется в реальном времени через Direct3D 11 и DirectWrite.
 
+[Windows XP / 7 — предварительная сборка (x86)](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/download/v1.2.0-legacy.1/ChristmasTree-Legacy-x86.scr) · [Windows 10 / 11 (x64)](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/latest/download/ChristmasTree.scr)
+
 ## Предварительная сборка для Windows XP и 7
 
 [Скачать ChristmasTree-Legacy-x86.scr](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/download/v1.2.0-legacy.1/ChristmasTree-Legacy-x86.scr). Эта версия рассчитана на Windows XP SP3 (32 бита) и Windows 7 SP1 (32 или 64 бита). Нужен процессор с SSE2. Сцену рисует GDI. Колокольчики, «Свет в снегу» и зимний лес встроены в файл и воспроизводятся через waveOut. Окно настроек этой версии на английском языке.
 
 Полноэкранный режим, запуск в окне, системный предпросмотр и настройки проверены на Windows 11 в режиме совместимости с 32-битными приложениями (WOW64). Проверка на самих XP и Windows 7 ещё предстоит. Для установки сохраните скачанный файл в постоянной папке и выберите **Установить** в его контекстном меню.
 
-## Запуск
+## Запуск в Windows 10 и 11
 
-Скачайте [ChristmasTree.scr для Windows x64](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/latest/download/ChristmasTree.scr). Дважды щёлкните по файлу для полноэкранного просмотра. Нажатие клавиши, щелчок или движение мыши закрывает заставку.
+Скачайте [ChristmasTree.scr для Windows 10 и 11 (x64)](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/latest/download/ChristmasTree.scr). Дважды щёлкните по файлу для полноэкранного просмотра. Нажатие клавиши, щелчок или движение мыши закрывает заставку.
 
 Чтобы выбрать её в Windows, сохраните файл в постоянной папке, нажмите на него правой кнопкой мыши и выберите **Установить**. В Windows 11 этот пункт может находиться в меню **Показать дополнительные параметры**. В списке заставок она называется **ASCII Christmas Tree**. Нажмите **Параметры** рядом с названием заставки, чтобы настроить сцену и звук.
 

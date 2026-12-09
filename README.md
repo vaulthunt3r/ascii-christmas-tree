@@ -2,7 +2,7 @@
 
 A winter forest drawn in animated ASCII for Windows 10 and 11. Five strands of lights wind around the tree. Snow blows through the branches, woodland animals visit the clearing, and Santa occasionally crosses the sky.
 
-[Download ChristmasTree.scr for Windows x64](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/latest/download/ChristmasTree.scr) · [Russian guide](README.ru.md)
+[Windows XP / 7 preview (x86)](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/download/v1.2.0-legacy.1/ChristmasTree-Legacy-x86.scr) · [Windows 10 / 11 (x64)](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/latest/download/ChristmasTree.scr) · [Russian guide](README.ru.md)
 
 ![Animated preview of the Christmas tree in the snowy forest](docs/christmas-tree.webp)
 
@@ -12,7 +12,7 @@ A winter forest drawn in animated ASCII for Windows 10 and 11. Five strands of l
 
 The x86 binary uses PE subsystem 5.1. Full screen, windowed mode, the Control Panel preview, and the settings dialog were exercised on Windows 11 under WOW64. Testing on XP and Windows 7 is still pending.
 
-## Run and install
+## Run and install on Windows 10 or 11
 
 1. Download `ChristmasTree.scr` and keep it in a permanent folder. Double-click it to see the tree full screen. Move the mouse or press a key to leave.
 2. Right-click the file and select **Install**. On Windows 11, select **Show more options** first if needed.
