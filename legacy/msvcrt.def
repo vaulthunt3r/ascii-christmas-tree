@@ -1,0 +1,19 @@
+LIBRARY msvcrt.dll
+EXPORTS
+    abort
+    abs
+    atan2
+    ceil
+    cos
+    exp
+    floor
+    free
+    malloc
+    memcpy
+    memmove
+    memset
+    pow
+    sin
+    sqrt
+    wcstoul
+    fmod

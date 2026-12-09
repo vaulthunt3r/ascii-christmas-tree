@@ -1,5 +1,7 @@
 use super::{lighting::Color, Tree};
-use std::f32::consts::PI;
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
+use core::f32::consts::PI;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Animals {

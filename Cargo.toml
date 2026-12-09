@@ -91,3 +91,6 @@ codegen-units = 1
 panic = "unwind"
 strip = "symbols"
 debug = false
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(legacy_gdi)'] }

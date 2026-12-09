@@ -1,3 +1,7 @@
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
+#[cfg(legacy_gdi)]
+use alloc::vec::Vec;
 #[path = "foliage.rs"]
 mod foliage;
 #[path = "landscape.rs"]
@@ -10,9 +14,13 @@ mod wildlife;
 pub use wildlife::Animals;
 #[path = "wind.rs"]
 mod wind;
+#[cfg(legacy_gdi)]
+use crate::{static_glow, v3, Frame};
+#[cfg(not(legacy_gdi))]
 use ascii_reef::core::v3;
-use ascii_reef::gpu::Frame;
-use std::f32::consts::{PI, TAU};
+#[cfg(not(legacy_gdi))]
+use ascii_reef::{gpu::Frame, scene::static_glow};
+use core::f32::consts::{PI, TAU};
 use wind::{Bend, Gust};
 
 pub const HEAVY_SNOW_DENSITY: f32 = 9.0;
@@ -221,7 +229,7 @@ impl Tree {
             .zip(under_branches.chunks_exact(4))
             .map(|((visible, needle), before)| visible == needle && needle != before)
             .collect();
-        tree.ambient_glow = ascii_reef::scene::static_glow(cols, rows, &tree.cells);
+        tree.ambient_glow = static_glow(cols, rows, &tree.cells);
         if effects.wind > 0.0 {
             for (i, pixel) in tree.cells.chunks_exact(4).enumerate() {
                 tree.ambient_glow[i * 4 + 3] = 128;
@@ -393,7 +401,7 @@ impl Tree {
         }
     }
 
-    fn snowfall(&mut self, flakes: std::ops::Range<usize>, time: f32, gust: &Gust) {
+    fn snowfall(&mut self, flakes: core::ops::Range<usize>, time: f32, gust: &Gust) {
         let w = self.cols as f32;
         let h = self.rows as f32;
         let heavy_snow = self.effects.snow_density >= HEAVY_SNOW_DENSITY;

@@ -1,5 +1,7 @@
 //! Two slow waves produce alternating gusts and lulls. The tree responds to
 //! their force, while falling snow follows their integrated horizontal travel.
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
 const SLOW: f32 = 0.81;
 const FAST: f32 = 1.57;
 

@@ -1,4 +1,6 @@
 use super::{foliage, noise, tint, Tree};
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
 
 fn ridge(u: f32, layer: f32) -> f32 {
     0.57 + 0.15 * layer + 0.047 * (u * 7.7 + layer * 2.4).sin() + 0.035 * (u * 16.0 - layer).cos()
@@ -35,7 +37,7 @@ pub(super) fn draw(tree: &mut Tree, height: f32, seed: u32) {
                 if tree.effects.animated_sky {
                     tree.sky_stars.push((
                         4 * (y as usize * tree.cols + x as usize),
-                        noise(y, x, seed ^ 51) * std::f32::consts::TAU,
+                        noise(y, x, seed ^ 51) * core::f32::consts::TAU,
                         color,
                     ));
                 }

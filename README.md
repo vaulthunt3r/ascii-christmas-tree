@@ -6,6 +6,12 @@ A winter forest drawn in animated ASCII for Windows 10 and 11. Five strands of l
 
 ![Animated preview of the Christmas tree in the snowy forest](docs/christmas-tree.webp)
 
+## Windows XP and Windows 7 preview
+
+[Download the legacy x86 screen saver](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/download/v1.2.0-legacy.1/ChristmasTree-Legacy-x86.scr) for an SSE2-capable PC. This build targets Windows XP SP3 (32-bit) and Windows 7 SP1 (32-bit or 64-bit). It uses the same animated tree, lights, snow, sleigh, and animals. GDI draws the scene and waveOut plays the two original melodies and forest ambience from embedded PCM audio. The settings dialog is in English.
+
+The x86 binary uses PE subsystem 5.1. Full screen, windowed mode, the Control Panel preview, and the settings dialog were exercised on Windows 11 under WOW64. Testing on XP and Windows 7 is still pending.
+
 ## Run and install
 
 1. Download `ChristmasTree.scr` and keep it in a permanent folder. Double-click it to see the tree full screen. Move the mouse or press a key to leave.
@@ -36,6 +42,8 @@ On Windows, install Rust 1.87 or later and the Visual C++ build tools with a Win
 ```
 
 The output is `dist/ChristmasTree.scr`. To run a windowed preview from source, use `cargo run --release --locked -- /w`. To run the Christmas scene's tests, use `cargo test --locked --bin ChristmasTree`.
+
+To build the legacy edition on a modern Windows machine, install Rust with the `i686-pc-windows-gnu` target, LLVM-MinGW with its i686 tools, and FFmpeg. Put the tools on PATH and run `.\build-legacy.ps1`. The output is `dist/ChristmasTree-Legacy-x86.scr`. The executable includes its audio and needs no separate codec.
 
 ## Credits and license
 

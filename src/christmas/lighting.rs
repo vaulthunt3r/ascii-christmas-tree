@@ -1,3 +1,5 @@
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
 pub type Color = [u8; 3];
 pub type Palette = [Color; 5];
 

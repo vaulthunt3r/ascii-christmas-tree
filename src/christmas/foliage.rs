@@ -1,7 +1,11 @@
 //! Project a whorl of fir branches onto the ASCII grid. Each branch carries
 //! paired needle sprays. The depth buffer keeps the nearer needles and snow.
 use super::{noise, tint, Tree};
-use std::f32::consts::TAU;
+#[cfg(legacy_gdi)]
+use crate::math::FloatOps as _;
+#[cfg(legacy_gdi)]
+use alloc::vec::Vec;
+use core::f32::consts::TAU;
 
 #[derive(Clone, Copy)]
 pub(super) enum Distance {
@@ -77,7 +81,7 @@ impl Crown<'_> {
             for x in left..=right {
                 let (px, py) = (x as f32 * 0.5 - sx, y as f32 - sy);
                 let t = ((px * dx + py * dy) / length2).clamp(0.0, 1.0);
-                let r = (radius * (0.43 + 0.64 * (std::f32::consts::PI * t).sin()) * (1.0 - 0.32 * t)).max(0.33);
+                let r = (radius * (0.43 + 0.64 * (core::f32::consts::PI * t).sin()) * (1.0 - 0.32 * t)).max(0.33);
                 let ox = (px - t * dx) / r;
                 let oy = (py - t * dy) / r;
                 let d = ox * ox + oy * oy;

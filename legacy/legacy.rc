@@ -1,0 +1,58 @@
+101 DIALOGEX 0, 0, 420, 265
+STYLE 0x80c808c0
+CAPTION "ASCII Christmas Tree"
+FONT 9, "Tahoma"
+BEGIN
+    GROUPBOX "Music", -1, 8, 6, 194, 60
+    AUTOCHECKBOX "Melody", 1101, 16, 23, 65, 12
+    COMBOBOX 1130, 84, 21, 109, 60, 0x50210003
+    LTEXT "Volume", -1, 16, 47, 65, 10
+    COMBOBOX 1102, 84, 43, 109, 80, 0x50210003
+    GROUPBOX "Nature sounds", -1, 8, 71, 194, 41
+    AUTOCHECKBOX "Winter forest", 1131, 16, 88, 68, 12
+    COMBOBOX 1132, 84, 86, 109, 80, 0x50210003
+    GROUPBOX "Winter scene", -1, 8, 117, 194, 115
+    LTEXT "Snowfall", -1, 16, 133, 65, 10
+    COMBOBOX 1103, 84, 129, 109, 80, 0x50210003
+    LTEXT "Wind", -1, 16, 154, 65, 10
+    COMBOBOX 1107, 84, 150, 109, 80, 0x50210003
+    LTEXT "Santa's sleigh", -1, 16, 175, 66, 10
+    COMBOBOX 1104, 84, 171, 109, 80, 0x50210003
+    AUTOCHECKBOX "Snowman", 1105, 16, 194, 65, 12
+    LTEXT "Woodland animals", -1, 16, 215, 65, 10
+    AUTOCHECKBOX "Squirrel", 1135, 84, 213, 36, 12
+    AUTOCHECKBOX "Fox", 1136, 122, 213, 35, 12
+    AUTOCHECKBOX "Hare", 1137, 160, 213, 35, 12
+    GROUPBOX "Tree lights", -1, 209, 6, 203, 116
+    LTEXT "Palette", -1, 218, 25, 57, 10
+    COMBOBOX 1110, 278, 21, 125, 90, 0x50210003
+    LTEXT "Lamp colors", -1, 218, 48, 58, 10
+    CONTROL "Lamp color 1", 1120, "Button", 0x5001000b, 278, 43, 23, 15
+    CONTROL "Lamp color 2", 1121, "Button", 0x5001000b, 304, 43, 23, 15
+    CONTROL "Lamp color 3", 1122, "Button", 0x5001000b, 330, 43, 23, 15
+    CONTROL "Lamp color 4", 1123, "Button", 0x5001000b, 356, 43, 23, 15
+    CONTROL "Lamp color 5", 1124, "Button", 0x5001000b, 382, 43, 21, 15
+    LTEXT "Pattern", -1, 218, 72, 57, 10
+    COMBOBOX 1111, 278, 68, 125, 85, 0x50210003
+    LTEXT "Speed", -1, 218, 95, 57, 10
+    COMBOBOX 1112, 278, 91, 125, 85, 0x50210003
+    GROUPBOX "Stars and sky", -1, 209, 127, 203, 85
+    LTEXT "Treetop star", -1, 218, 144, 83, 11
+    CONTROL "Treetop star color", 1125, "Button", 0x5001000b, 316, 140, 87, 15
+    LTEXT "Sky stars", -1, 218, 164, 83, 11
+    CONTROL "Sky star color", 1126, "Button", 0x5001000b, 316, 160, 87, 15
+    AUTOCHECKBOX "Aurora and twinkling stars", 1134, 218, 189, 177, 12
+    PUSHBUTTON "Preview", 1106, 8, 239, 82, 18
+    PUSHBUTTON "Reset settings", 1133, 96, 239, 99, 18
+    DEFPUSHBUTTON "OK", 1, 296, 239, 55, 18
+    PUSHBUTTON "Cancel", 2, 357, 239, 55, 18
+END
+
+1 ICON "ChristmasTree.ico"
+STRINGTABLE
+BEGIN
+    1 "ASCII Christmas Tree (Legacy)"
+END
+201 RCDATA "christmas-bells.pcm"
+202 RCDATA "snowlight.pcm"
+203 RCDATA "winter-forest.pcm"
