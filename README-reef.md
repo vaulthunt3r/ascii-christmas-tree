@@ -1,0 +1,161 @@
+<p align="center">
+  <img src="docs/demo.gif" width="720"
+       alt="A clownfish drawn in text characters swims over its anemone and turns to face the screen, while a crab sits on the sand at the lower left">
+</p>
+
+# ASCII Reef
+
+![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Windows 10/11, x64 and ARM64](https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64%2C%20ARM64)-0078D4)
+[![CI](https://github.com/SysAdminDoc/ascii-reef/actions/workflows/ci.yml/badge.svg)](https://github.com/SysAdminDoc/ascii-reef/actions/workflows/ci.yml)
+
+A Windows port of [ASCII Reef](https://github.com/a0s/ascii-reef), the macOS screen saver created by [a0s](https://github.com/a0s). A clownfish lives in a sea anemone and a crab picks its way over the sand, all of it drawn in text characters, while a slow underwater ambient loop plays. In the second scene, the aquarium, the crab has a small sea-water tank to itself, with sea grass, a giant clam, a few stones and air bubbling up. The fish, the anemone, the crab, the aquarium, the way characters are picked and the music are all a0s's design.
+
+Nothing in it is a video. The fish, the crab and the anemone are simulated every frame, drawn into a grid of character cells and put on screen with Direct3D 11, so the fish never swims the same way twice. Now and then it comes right up to the glass, looks at you for a few seconds and swims back. With several monitors, each one gets its own fish.
+
+<p align="center">
+  <img src="docs/screenshot.png" width="820" alt="The fish facing out from among the anemone's arms, with the crab on the sand at the lower right and red sea fans at both edges">
+</p>
+
+## Install
+
+Download `AsciiReef-Setup-1.2.0.exe` from the [latest release](https://github.com/SysAdminDoc/ascii-reef/releases/latest) and run it. It copies `AsciiReef.scr` into `C:\Windows\System32`, where Windows looks for screen savers, and opens Screen Saver Settings with ASCII Reef already picked. It also puts `AsciiReef.exe` in `C:\Program Files\ASCII Reef` for the [live wallpaper](#live-wallpaper), with an **ASCII Reef wallpaper** shortcut in the Start menu. The installer isn't signed, so SmartScreen may stop it the first time. Click **More info**, then **Run anyway**.
+
+You can skip the installer, too. Download `AsciiReef.scr` from the same release (`AsciiReef-arm64.scr` on a Snapdragon or other ARM PC), right-click it and choose **Install**.
+
+It needs 64-bit Windows 10 or 11 on an Intel, AMD or ARM processor. The installer picks the native build for your PC. To remove it, uninstall **ASCII Reef** in **Settings → Apps → Installed apps**. If it was your screen saver, Windows goes back to having none. A running wallpaper closes, and it won't start with Windows anymore.
+
+## Turn it on
+
+Open **Settings → Personalization → Lock screen** and click **Screen saver**. Pick **ASCII Reef**, set the wait time and click **OK**. **Preview** shows it full screen right away. Moving the mouse or pressing a key ends it.
+
+## Options
+
+**Settings...** in that window has these options. The ones down the left go for the whole saver:
+
+- **Play music in the screen saver.** On by default. It stops once the displays go to sleep, so it won't keep the PC awake. The small preview box never plays it.
+- **Play music on the wallpaper.** Off by default. See [Live wallpaper](#live-wallpaper).
+- **Quiet while other apps play sound.** On by default, and grayed out while **Play music on the wallpaper** is off. See [Live wallpaper](#live-wallpaper).
+- **Volume.** One level for both. At 0 the music doesn't start at all.
+- **Show the status line.** That's the `tail 1.3 Hz   speed 0.46   chars 3995   30 fps` readout in the top left corner. The last number is the frame rate you're really getting, so it shows when a PC can't keep up.
+- **Show the time.** Off by default. A clock in the top right corner of the screen saver and the wallpaper, in the time format set in Windows (12 or 24 hour, with or without a leading zero). AM and PM marks in another script, such as Korean or Chinese, show as AM and PM. It keeps time on a paused wallpaper too. Like the status line, it's left out of the preview box and of windows too small for it.
+- **Pause the wallpaper on battery.** Off by default. See [Live wallpaper](#live-wallpaper).
+- **Frame rate.** 30 frames per second by default, or 60 for smoother motion at the cost of more power. The fish moves at the same speed either way. The preview box stays at 30.
+- **Colors.** The reef's own colors, or the whole picture in one phosphor color (green, amber or white) like an old terminal.
+- **Character size.** At 100% a landscape screen gets about 60 rows of text, whatever its resolution. Go up to 200% for fewer, bigger characters, or down to 50% for finer detail on a large monitor. The slider only stops at sizes that change the picture on the monitor Settings opens on, so every step gives you a different number of characters. That means fewer stops on a small screen, where characters never get narrower than 4 pixels.
+- **Scene.** What the screen saver and the wallpaper show: **Reef**, **Aquarium** or **Random**, the default. Random tosses a coin for each monitor every time the screen saver or the wallpaper starts, so one screen can have the reef while the next has the tank. Each monitor keeps its scene until the next start.
+
+Each scene keeps its own fish and crab options, down the middle column. **Options for** at the top of it picks the scene you're setting up, and the live scene beside the options switches with it. Picking Reef or Aquarium under **Scene** turns to that scene's options too.
+
+- **Show the fish.** On by default on the reef. Turn it off for a reef with just the crab. The aquarium starts without one, and turning it on there puts a small clownfish in the tank.
+- **How many.** One fish by default, or up to five. They share the anemone and keep out of each other's way.
+- **Fish's lowest.** How far down the fish swim. At 0%, the default, they go all the way down among the anemone's arms and over the sand, then come back up. At 100% they keep near the top of their range, the way the fish swam in earlier versions. Anything between sets the bottom of the range part of the way up. It's for the reef only and stays grayed out on the aquarium's options, where the fish swim the whole tank.
+- **Fish size.** Smaller or bigger than usual, from -95% to +200%. The mark under the slider is the usual size, and the mouse moves it in steps of 5%.
+- **Size spread.** With two fish or more, how far apart their sizes are, up to 50% either way. The first fish keeps the size above, the next two are that much bigger and smaller, and the last two half as much.
+- **Show the crab.** On by default in both scenes. The crab walks the sea floor on its own errands, picks at the sand and eats, climbs in among the anemone's arms and rears up with its claws open when a fish comes too close.
+- **Crab's legs.** **Strokes**, the default, draws them as lines that run along each leg. **Outlined** draws them with an outline and a filling, like its claws.
+- **Crab size.** Smaller or bigger than usual, from -95% to +200%, like the fish.
+
+What's only for the fish is grayed out while they're hidden, and the same goes for the crab. The spread is grayed out with one fish.
+
+<p align="center">
+  <img src="docs/settings.png" width="820" alt="ASCII Reef settings in three columns. On the left, music in the screen saver on and on the wallpaper off, Quiet while other apps play sound grayed out, volume at 60 percent, the status line on, the time off, 30 fps, Reef colors, character size 100 percent and the Random scene. In the middle, the options for the reef: one fish at 0 percent lowest and usual size, size spread grayed out, the crab shown with Strokes legs. On the right, the live reef scene, 287 by 60 characters on this monitor, and a Done button">
+</p>
+
+The scene runs live beside the options, shaped like the monitor the window is on and with the same number of characters it gets there. Every option shows in it as you change it, apart from the music. It keeps moving while you drag the window around. It stops drawing while the window is minimized or sits on another virtual desktop, and while other windows cover nearly all of it. On a small screen the whole window is drawn smaller. A screen too narrow for both (under 80% of the size) gets just the options, as long as that draws them at least a tenth bigger. A short one keeps the scene, since leaving it out wouldn't make the options any bigger.
+
+They're saved for your user account under `HKEY_CURRENT_USER\Software\AsciiReef` and apply the next time the screen saver starts. The live wallpaper picks them up right away. The window works from the keyboard as well (Tab, the arrow keys, Space, Enter and Escape). Screen readers such as Narrator get every option too, with its name and setting, and can change it. With a Windows contrast theme on, the window uses that theme's colors.
+
+On a laptop running on battery, ASCII Reef draws 15 frames per second and leaves the music off, whatever the settings say. Both come back when you plug it in. Windows 11's Energy Saver does the same while it's on, plugged in or not. The live wallpaper can also stop drawing altogether at those times (see below). The environment variable `ASCIIREEF_BATTERY=1` saves power the same way on mains power. With `0`, ASCII Reef runs as if it were always plugged in: your frame rate and music stay as set on battery and under Energy Saver, and the wallpaper never pauses for them.
+
+Every two minutes the whole picture, status line and clock included, moves one character up, down or sideways, slowly going round a small square. Each run starts at a random place on it, and time with the displays off or the wallpaper paused doesn't count. Nothing then sits on the same pixels for hours, which is what leaves a lasting mark on an OLED screen. The preview box stays still.
+
+## Live wallpaper
+
+The reef can also sit on your desktop, behind the icons, with a fish on every monitor. Open **ASCII Reef wallpaper** from the Start menu or run `AsciiReef.exe /wallpaper`. A monitor stops drawing while a maximized or full-screen window is on it, or while windows hide at least 95% of it between them (two snapped side by side, say). It starts again once you can see it. The whole wallpaper rests while the PC is locked, and also while your session is in the background (you switched to another account, or a Remote Desktop connection dropped).
+
+The wallpaper is quiet until you turn on **Play music on the wallpaper** in Settings or **Music** in its tray menu. Then the screen saver's music plays at the same volume and keeps going behind your windows, maximized ones included. It fades out when a game or a video goes full screen, and stays off while the wallpaper is paused or the displays are asleep.
+
+It also makes way for other sound. When another app starts playing something on your default speakers or on the device Windows uses for calls (often a headset), like a video in your browser or a call, the music fades out within a second or two and comes back about three seconds after that app goes quiet. Once the music is playing, a sound shorter than half a second (most chat pings) doesn't stop it. If the sound keeps starting again as soon as the music is back, the music waits longer each time, up to half a minute. Apps that keep a stream open on silence don't count, and neither do Windows' notification sounds or ASCII Reef itself. Mixer apps that play everything back out of your headset or speakers, the music included, are left out too: Voicemeeter, SteelSeries Sonar and Elgato Wave Link. Untick **Quiet while other apps play sound** in Settings to keep the music going over them.
+
+On battery the wallpaper draws 15 frames per second, like the screen saver. Turn on **Pause the wallpaper on battery** in Settings, or **Pause on battery** in its tray menu, and it holds a still picture instead until you plug the PC back in. It does the same while Energy Saver is on.
+
+Right-click its tray icon for these:
+
+- **Pause** freezes the picture where it is. Changes you make in Settings still show on it.
+- **Music** turns the wallpaper's music on or off.
+- **Pause on battery** holds the picture still while the PC runs on battery or Energy Saver is on.
+- **Settings...** opens the same settings as the screen saver.
+- **Start with Windows** brings it back each time you sign in. You can also turn that off on Task Manager's **Startup apps** page. It's grayed out when the wallpaper runs from `AsciiReef.scr`, because Windows always starts a `.scr` file as a screen saver and drops anything after its name.
+- **Quit**.
+
+If Explorer restarts, the wallpaper waits for the new desktop and carries on.
+
+## How it works
+
+Everything is drawn into a small depth-buffered rasterizer whose pixels are text cells. A 1080p monitor gets a grid of 214 by 60 characters at the usual size.
+
+Characters are picked the way you'd pick them by hand. A filled surface takes a glyph from a light-to-heavy ramp, `-=+#@&%8BQ$` on the fish, `:=+x#%@` on the crab and `.:;io08` on the anemone. Anything thin, such as a fin ray or the outline of an arm, takes the stroke that runs in its direction (`|`, `/`, `\` or `-`).
+
+| File | What's in it |
+| --- | --- |
+| `src/cellbuffer.rs` | The rasterizer. It fills triangles, draws strokes and finds the rim of each shape. |
+| `src/fish.rs` | The clownfish. Where it wants to go, how each tail beat pushes it, the bending body, the face and the fins, which are drawn as single rays. |
+| `src/crab.rs` | The crab. Its errands, the legs that step a few at a time and the claws that dig, pick and snap. |
+| `src/seabed.rs` | The sea floor: low dunes, the rise the anemone sits on and the dents the crab leaves, which fill in again. |
+| `src/anemone.rs` | The anemone. Each arm is a chain of points that sways in the surge, moves out of the way of the fish and the crab and slowly eases back. |
+| `src/scene.rs` | What every scene shares: the fish and the crab in it, the silt the crab stirs up, the status line and the step that turns shaded cells into characters. |
+| `src/reef.rs` | The reef. The anemone on its rise in the sand, the sea fans beside it, light shafts, drifting specks and bubbles. |
+| `src/aquarium.rs` | The aquarium, a small sea-water tank seen through its front glass. Sand banked up to the back, a few stones, a lamp over the water and air bubbling up from between the stones. |
+| `src/weed.rs`, `src/clam.rs` | The tank's sea grass, whose blades sway and give way to whoever pushes through, and its giant clam, which shuts when something comes close and lets out a few bubbles as it does. |
+| `src/gpu.rs`, `src/shader.hlsl` | One full-screen Direct3D 11 pass that looks each pixel up in a DirectWrite glyph atlas (`src/atlas.rs`) and adds a soft glow. A phosphor color is applied there too. |
+| `src/saver.rs` | The screen saver itself: every monitor, the preview box, and the frame loop. |
+| `src/wallpaper.rs` | The live wallpaper. It finds the window behind the desktop icons, runs the tray icon and Start with Windows, and notices covered monitors. |
+| `src/config.rs` | The settings window. |
+| `src/preview.rs` | The live reef in the settings window, in a child window with its own swap chain. |
+
+A frame of the simulation takes about 1.5 ms of CPU. At the 50% character size there are up to four times as many cells, and it takes about 3 ms.
+
+## The music
+
+`assets/ambient.m4a` isn't a recording. `tools/music/main.swift` generates it from slow pads in D minor over a low drone, filtered noise for the water, a few glassy notes, bubbles, and a distant call now and then, all in a large reverb. The loop is 192 seconds long and periodic, so it repeats without a seam.
+
+`tools\music\make-music.ps1` renders it again (it needs [Swift for Windows](https://www.swift.org/install/windows/) and ffmpeg). Change the seed or the chords in the source for a different piece, then rebuild the screen saver, which carries the loop inside it.
+
+## Build
+
+You need Rust with the MSVC toolchain (the default from [rustup](https://rustup.rs), which also asks for the Visual Studio C++ Build Tools). The ARM64 build needs `rustup target add aarch64-pc-windows-msvc` and the MSVC ARM64 build tools, which the Visual Studio Installer lists under Individual components. The installer needs [Inno Setup 7](https://jrsoftware.org/isinfo.php) as well (6 still works).
+
+```powershell
+.\build-reef.ps1
+```
+
+That leaves `AsciiReef.scr` (x64), `AsciiReef-arm64.scr` and `AsciiReef-Setup-1.2.0.exe` in `dist`. Add `-NoInstaller` to stop after the `.scr` files.
+
+| Command | Result |
+| --- | --- |
+| `target\release\AsciiReef.exe /s` | full screen, the way Windows starts it |
+| `target\release\AsciiReef.exe /w` | in an ordinary window |
+| `target\release\AsciiReef.exe /c` | the settings window |
+| `target\release\AsciiReef.exe /wallpaper` | the live wallpaper |
+| `cargo run --release --bin reef-render -- --out frame.png` | one frame as a PNG. `--text` prints it as text, and `--video start,seconds,fps` streams raw frames for ffmpeg. `--theme green`, `--char-size 150`, `--lowest 0.5`, `--no-fish`, `--fish 3`, `--fish-size 0.5`, `--spread 0.3`, `--no-crab`, `--crab-size -0.4`, `--outlined` and `--scene aquarium` match the options, and `--shift` moves the picture as a screen saver run that started in the middle would have by then |
+| `cargo test` | the unit tests |
+| `parity\run.ps1` | checks the simulation against the original Swift code in `parity/swift`, frame by frame (needs Swift for Windows) |
+
+Every push runs `cargo fmt --check`, `cargo clippy` and `cargo test` on GitHub, and builds once more with the oldest Rust it supports (`rust-version` in `Cargo.toml`, 1.87 now). The parity check needs Swift, so it only runs locally.
+
+## If something goes wrong
+
+ASCII Reef writes problems to `%LOCALAPPDATA%\AsciiReef\AsciiReef.log`. Set the environment variable `ASCIIREEF_DEBUG=1` and it logs a lot more. `ASCIIREEF_WARP=1` draws with Windows' software renderer instead of the graphics card, which helps tell a driver problem from a bug. The music needs Media Foundation, so Windows N editions without the Media Feature Pack run without sound.
+
+## Credits
+
+ASCII Reef was created by [a0s](https://github.com/a0s) as a macOS screen saver ([a0s/ascii-reef](https://github.com/a0s/ascii-reef), MIT licensed). This project ports it to Windows, the reef and the aquarium both. The look follows the ASCII aquarium clips posted by @ascii.lab.
+
+The live wallpaper gets behind the desktop icons the way Gerald Degeneve described in [Draw Behind Desktop Icons in Windows 8+](https://www.codeproject.com/Articles/856020/Draw-Behind-Desktop-Icons-in-Windows-plus) and the way [Lively Wallpaper](https://github.com/rocksdanister/lively) does it on Windows 11 24H2. Its dark tray menu uses the uxtheme calls written up in [ysc3839/win32-darkmode](https://github.com/ysc3839/win32-darkmode). Screen readers reach the Settings window through [AccessKit](https://github.com/AccessKit/accesskit).
+
+## License
+
+[MIT](LICENSE)
+

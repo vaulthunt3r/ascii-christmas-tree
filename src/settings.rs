@@ -1,0 +1,527 @@
+//! What the user can change in Settings: HKCU\Software\AsciiReef.
+//! The original macOS saver's options and defaults (music, volume, status
+//! line, and for the scene the fish's lowest level since its 1.0.4, the
+//! fish, the crab and how its legs are drawn since its 1.1.0, how many fish
+//! and how big and the aquarium since its 1.2.0), plus the frame rate, the colors, the
+//! character size, and music, giving way to other sound and pausing on
+//! battery for the live wallpaper.
+
+use ascii_reef::gpu::Theme;
+use ascii_reef::{ReefScene, SceneKind};
+
+use windows::core::{w, PCWSTR};
+use windows::Win32::System::Registry::{
+    RegCloseKey, RegCreateKeyExW, RegGetValueW, RegSetValueExW, HKEY, HKEY_CURRENT_USER, KEY_SET_VALUE, REG_DWORD,
+    REG_OPTION_NON_VOLATILE, RRF_RT_REG_DWORD,
+};
+
+pub(crate) const KEY: PCWSTR = w!("Software\\AsciiReef");
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Settings {
+    /// play the ambient loop in the screen saver
+    pub music: bool,
+    /// play it on the live wallpaper too; off by default, since the
+    /// wallpaper runs all day
+    pub wallpaper_music: bool,
+    /// the wallpaper's music fades out while another app plays sound (a
+    /// video, a call) and comes back after; on by default
+    pub wallpaper_music_gives_way: bool,
+    /// 0..=100, for both
+    pub volume: u32,
+    /// the status line in the top left corner
+    pub status_line: bool,
+    /// the time in the top right corner; off by default
+    pub clock: bool,
+    /// frames per second, one of FRAME_RATES
+    pub frame_rate: u32,
+    pub theme: Theme,
+    /// character size in percent of the usual, CHAR_SIZES
+    pub char_size: u32,
+    /// the wallpaper stops drawing while the PC saves power (battery, Energy
+    /// Saver), instead of drawing 15 frames a second; off by default
+    pub pause_on_battery: bool,
+    /// which scene the saver and the wallpaper show
+    pub scene: SceneChoice,
+    /// what's in the water on the reef, and in the aquarium
+    pub reef: SceneOptions,
+    pub tank: SceneOptions,
+}
+
+/// Which scene shows: one of them every time, or either at random, drawn
+/// again for each monitor every time the saver or the wallpaper starts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SceneChoice {
+    Reef,
+    Aquarium,
+    Random,
+}
+
+impl SceneChoice {
+    pub const ALL: [SceneChoice; 3] = [SceneChoice::Reef, SceneChoice::Aquarium, SceneChoice::Random];
+
+    pub fn index(self) -> u32 {
+        self as u32
+    }
+
+    /// The stored value as a choice; anything unknown is Random, the default.
+    pub fn from_index(v: u32) -> SceneChoice {
+        match v {
+            0 => SceneChoice::Reef,
+            1 => SceneChoice::Aquarium,
+            _ => SceneChoice::Random,
+        }
+    }
+
+    /// The scene to show, with `drawn` the one a random choice came to.
+    pub fn kind(self, drawn: SceneKind) -> SceneKind {
+        match self {
+            SceneChoice::Reef => SceneKind::Reef,
+            SceneChoice::Aquarium => SceneKind::Aquarium,
+            SceneChoice::Random => drawn,
+        }
+    }
+}
+
+/// What one scene has of its own (upstream 1.2.0's `SceneOptions`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SceneOptions {
+    /// the fish and the crab
+    pub fish: bool,
+    pub crab: bool,
+    /// how far down the fish swim, in percent of the way from the sand (0,
+    /// the default) to the top of their range (100)
+    pub lowest: u32,
+    /// the crab's legs drawn outlined and filled like its claws, or as
+    /// strokes along them (the default)
+    pub outlined_legs: bool,
+    /// how many fish swim, FISH_COUNTS
+    pub fish_count: u32,
+    /// the fish's size and the crab's next to the one the scene gives them,
+    /// in percent, SIZES: 0 as it is
+    pub fish_size: i32,
+    pub crab_size: i32,
+    /// how far the fish of a school are from one size, either way, in
+    /// percent, SPREADS
+    pub fish_spread: u32,
+}
+
+/// How many fish can swim.
+pub const FISH_COUNTS: std::ops::RangeInclusive<u32> = 1..=5;
+
+/// The size range for the fish and the crab, in percent next to the usual.
+pub const SIZES: std::ops::RangeInclusive<i32> = -95..=200;
+
+/// The range of the school's spread of sizes, in percent either way.
+pub const SPREADS: std::ops::RangeInclusive<u32> = 0..=50;
+
+impl SceneOptions {
+    /// The reef's own: the fish and the crab, one fish at its usual size.
+    pub const REEF: SceneOptions = SceneOptions {
+        fish: true,
+        crab: true,
+        lowest: 0,
+        outlined_legs: false,
+        fish_count: 1,
+        fish_size: 0,
+        crab_size: 0,
+        fish_spread: 0,
+    };
+
+    /// The aquarium's: the crab alone, as upstream 1.2.0 has it.
+    pub const TANK: SceneOptions = SceneOptions { fish: false, ..SceneOptions::REEF };
+
+    /// The reef's options and the aquarium's from `get` (a stored value by
+    /// its name), each `load`ed. The reef's go by the names they always had,
+    /// the aquarium's by the same with "Tank" in front, as upstream names
+    /// them. One choice of legs used to hold for both
+    /// scenes, so an aquarium without legs of its own takes the reef's, as
+    /// upstream 1.2.0 does.
+    fn load_both(get: impl Fn(&str) -> Option<u32>, d: &Settings) -> (SceneOptions, SceneOptions) {
+        let reef = SceneOptions::load(&get, d.reef);
+        let tank = SceneOptions::load(
+            |name| get(&format!("Tank{name}")),
+            SceneOptions { outlined_legs: reef.outlined_legs, ..d.tank },
+        );
+        (reef, tank)
+    }
+
+    /// The values Fish, Crab and the rest hold in `get`, or `d`'s where
+    /// there are none, each read back in range.
+    fn load(get: impl Fn(&str) -> Option<u32>, d: SceneOptions) -> SceneOptions {
+        SceneOptions {
+            fish: get("Fish").map_or(d.fish, |v| v != 0),
+            crab: get("Crab").map_or(d.crab, |v| v != 0),
+            lowest: get("FishLowest").map_or(d.lowest, |v| v.min(100)),
+            outlined_legs: get("OutlinedLegs").map_or(d.outlined_legs, |v| v != 0),
+            fish_count: get("FishCount").map_or(d.fish_count, |v| v.clamp(*FISH_COUNTS.start(), *FISH_COUNTS.end())),
+            // stored as the DWORD of a signed number
+            fish_size: get("FishSize").map_or(d.fish_size, |v| size_from(v as i32)),
+            crab_size: get("CrabSize").map_or(d.crab_size, |v| size_from(v as i32)),
+            fish_spread: get("FishSpread").map_or(d.fish_spread, |v| v.min(*SPREADS.end())),
+        }
+    }
+
+    fn values(&self, prefix: &str) -> Vec<(Vec<u16>, u32)> {
+        [
+            ("Fish", self.fish as u32),
+            ("Crab", self.crab as u32),
+            ("FishLowest", self.lowest.min(100)),
+            ("OutlinedLegs", self.outlined_legs as u32),
+            ("FishCount", self.fish_count.clamp(*FISH_COUNTS.start(), *FISH_COUNTS.end())),
+            ("FishSize", size_from(self.fish_size) as u32),
+            ("CrabSize", size_from(self.crab_size) as u32),
+            ("FishSpread", self.fish_spread.min(*SPREADS.end())),
+        ]
+        .into_iter()
+        .map(|(name, v)| (named(prefix, name), v))
+        .collect()
+    }
+
+    /// What the scene shows: the fish down to their lowest level, how many
+    /// and how big, the crab, its legs and its size.
+    pub fn apply(&self, scene: &mut ReefScene) {
+        scene.set_lowest(self.lowest());
+        scene.show_fish = self.fish;
+        scene.show_crab = self.crab;
+        scene.crab.outlined_legs = self.outlined_legs;
+        scene.set_fish_count(self.fish_count as usize);
+        scene.set_fish_scale(1.0 + size_from(self.fish_size) as f32 / 100.0);
+        scene.set_fish_spread(self.fish_spread.min(*SPREADS.end()) as f32 / 100.0);
+        scene.set_crab_scale(1.0 + size_from(self.crab_size) as f32 / 100.0);
+    }
+
+    /// The fish's lowest level as the scene wants it, 0.0..=1.0.
+    pub fn lowest(&self) -> f32 {
+        self.lowest.min(100) as f32 / 100.0
+    }
+}
+
+/// A stored size inside SIZES.
+pub fn size_from(v: i32) -> i32 {
+    v.clamp(*SIZES.start(), *SIZES.end())
+}
+
+/// A value's name with a scene's prefix, ready for the registry.
+fn named(prefix: &str, name: &str) -> Vec<u16> {
+    format!("{prefix}{name}").encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// The character size range, in percent.
+pub const CHAR_SIZES: std::ops::RangeInclusive<u32> = 50..=200;
+
+/// The stored value inside CHAR_SIZES.
+pub fn char_size_from(v: u32) -> u32 {
+    v.clamp(*CHAR_SIZES.start(), *CHAR_SIZES.end())
+}
+
+/// The frame rates to choose from. The scene steps at 60 Hz, so a faster
+/// loop would only draw the same picture again.
+pub const FRAME_RATES: [u32; 2] = [30, 60];
+
+/// The stored value as one of FRAME_RATES (the nearest).
+pub fn frame_rate_from(v: u32) -> u32 {
+    if v >= 45 {
+        60
+    } else {
+        30
+    }
+}
+
+impl Default for Settings {
+    fn default() -> Settings {
+        Settings {
+            music: true,
+            wallpaper_music: false,
+            wallpaper_music_gives_way: true,
+            volume: 60,
+            status_line: true,
+            clock: false,
+            frame_rate: 30,
+            theme: Theme::Reef,
+            char_size: 100,
+            pause_on_battery: false,
+            scene: SceneChoice::Random,
+            reef: SceneOptions::REEF,
+            tank: SceneOptions::TANK,
+        }
+    }
+}
+
+fn read_dword(name: PCWSTR) -> Option<u32> {
+    let mut value = 0u32;
+    let mut size = 4u32;
+    let r = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            KEY,
+            name,
+            RRF_RT_REG_DWORD,
+            None,
+            Some(&mut value as *mut u32 as *mut _),
+            Some(&mut size),
+        )
+    };
+    r.is_ok().then_some(value)
+}
+
+impl Settings {
+    pub fn load() -> Settings {
+        let d = Settings::default();
+        let (reef, tank) = SceneOptions::load_both(|name| read_dword(PCWSTR(named("", name).as_ptr())), &d);
+        Settings {
+            music: read_dword(w!("Music")).map_or(d.music, |v| v != 0),
+            wallpaper_music: read_dword(w!("WallpaperMusic")).map_or(d.wallpaper_music, |v| v != 0),
+            wallpaper_music_gives_way: read_dword(w!("WallpaperMusicGivesWay"))
+                .map_or(d.wallpaper_music_gives_way, |v| v != 0),
+            volume: read_dword(w!("Volume")).map_or(d.volume, |v| v.min(100)),
+            status_line: read_dword(w!("StatusLine")).map_or(d.status_line, |v| v != 0),
+            clock: read_dword(w!("Clock")).map_or(d.clock, |v| v != 0),
+            frame_rate: read_dword(w!("FrameRate")).map_or(d.frame_rate, frame_rate_from),
+            theme: read_dword(w!("Theme")).map_or(d.theme, Theme::from_index),
+            char_size: read_dword(w!("CharSize")).map_or(d.char_size, char_size_from),
+            pause_on_battery: read_dword(w!("PauseOnBattery")).map_or(d.pause_on_battery, |v| v != 0),
+            scene: read_dword(w!("Scene")).map_or(d.scene, SceneChoice::from_index),
+            reef,
+            tank,
+        }
+    }
+
+    /// The options of the scene `kind` names.
+    pub fn options(&self, kind: SceneKind) -> &SceneOptions {
+        match kind {
+            SceneKind::Reef => &self.reef,
+            SceneKind::Aquarium => &self.tank,
+        }
+    }
+
+    pub fn options_mut(&mut self, kind: SceneKind) -> &mut SceneOptions {
+        match kind {
+            SceneKind::Reef => &mut self.reef,
+            SceneKind::Aquarium => &mut self.tank,
+        }
+    }
+
+    /// What the scene shows: who is in the water there and how they look.
+    pub fn apply(&self, scene: &mut ReefScene) {
+        self.options(scene.kind).apply(scene);
+    }
+
+    /// Volume as the player wants it, 0.0..=1.0.
+    pub fn gain(&self) -> f64 {
+        self.volume.min(100) as f64 / 100.0
+    }
+
+    pub fn save(&self) -> windows::core::Result<()> {
+        let mut key = HKEY::default();
+        unsafe {
+            RegCreateKeyExW(
+                HKEY_CURRENT_USER,
+                KEY,
+                None,
+                PCWSTR::null(),
+                REG_OPTION_NON_VOLATILE,
+                KEY_SET_VALUE,
+                None,
+                &mut key,
+                None,
+            )
+            .ok()?;
+        }
+        let named = [
+            (w!("Music"), self.music as u32),
+            (w!("WallpaperMusic"), self.wallpaper_music as u32),
+            (w!("WallpaperMusicGivesWay"), self.wallpaper_music_gives_way as u32),
+            (w!("Volume"), self.volume.min(100)),
+            (w!("StatusLine"), self.status_line as u32),
+            (w!("Clock"), self.clock as u32),
+            (w!("FrameRate"), frame_rate_from(self.frame_rate)),
+            (w!("Theme"), self.theme.index()),
+            (w!("CharSize"), char_size_from(self.char_size)),
+            (w!("PauseOnBattery"), self.pause_on_battery as u32),
+            (w!("Scene"), self.scene.index()),
+        ];
+        let mut scene = self.reef.values("");
+        scene.extend(self.tank.values("Tank"));
+        let values = named.into_iter().chain(scene.iter().map(|(name, v)| (PCWSTR(name.as_ptr()), *v)));
+        let mut result = Ok(());
+        for (name, v) in values {
+            let r = unsafe { RegSetValueExW(key, name, None, REG_DWORD, Some(&v.to_le_bytes())) };
+            if let Err(e) = r.ok() {
+                result = Err(e);
+            }
+        }
+        unsafe {
+            let _ = RegCloseKey(key);
+        }
+        result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn frame_rate_snaps_to_a_choice() {
+        assert_eq!(frame_rate_from(30), 30);
+        assert_eq!(frame_rate_from(60), 60);
+        assert_eq!(frame_rate_from(0), 30);
+        assert_eq!(frame_rate_from(44), 30);
+        assert_eq!(frame_rate_from(45), 60);
+        assert_eq!(frame_rate_from(144), 60);
+        assert_eq!(frame_rate_from(u32::MAX), 60);
+        assert!(FRAME_RATES.contains(&Settings::default().frame_rate));
+    }
+
+    #[test]
+    fn look_values_read_back_in_range() {
+        assert_eq!(char_size_from(0), 50);
+        assert_eq!(char_size_from(125), 125);
+        assert_eq!(char_size_from(u32::MAX), 200);
+        assert!(CHAR_SIZES.contains(&Settings::default().char_size));
+        for t in Theme::ALL {
+            assert_eq!(Theme::from_index(t.index()), t);
+            assert_eq!(Theme::from_name(&t.name().to_lowercase()), Some(t));
+        }
+        assert_eq!(Theme::from_index(4), Theme::Reef);
+        assert_eq!(Theme::from_index(u32::MAX), Theme::Reef);
+        assert_eq!(Settings::default().theme, Theme::Reef);
+    }
+
+    #[test]
+    fn music_defaults() {
+        // the screen saver keeps the original's music on; a wallpaper that
+        // runs all day starts quiet
+        let d = Settings::default();
+        assert!(d.music);
+        assert!(!d.wallpaper_music);
+        // and once it's on, a video or a call comes first
+        assert!(d.wallpaper_music_gives_way);
+    }
+
+    #[test]
+    fn the_fish_uses_every_height_by_default() {
+        // upstream 1.0.4's default, 0.0
+        let d = SceneOptions::REEF;
+        assert_eq!(d.lowest, 0);
+        assert_eq!(d.lowest(), 0.0);
+        assert_eq!(SceneOptions { lowest: 250, ..d }.lowest(), 1.0);
+        assert_eq!(SceneOptions { lowest: 40, ..d }.lowest(), 0.4);
+    }
+
+    #[test]
+    fn the_fish_and_the_crab_show_by_default() {
+        // upstream 1.2.0's defaults: the legs as strokes now
+        let d = Settings::default().reef;
+        assert!(d.fish && d.crab && !d.outlined_legs);
+        let mut scene = ReefScene::new(60, 20, 2.0, 7);
+        Settings { reef: SceneOptions { fish: false, outlined_legs: true, lowest: 40, ..d }, ..Settings::default() }
+            .apply(&mut scene);
+        assert!(!scene.show_fish && scene.show_crab && scene.crab.outlined_legs);
+        assert_eq!(scene.lowest(), 0.4);
+        Settings { reef: SceneOptions { crab: false, ..d }, ..Settings::default() }.apply(&mut scene);
+        assert!(scene.show_fish && !scene.show_crab && !scene.crab.outlined_legs);
+    }
+
+    #[test]
+    fn one_fish_at_its_usual_size_by_default() {
+        // upstream 1.2.0's defaults
+        let d = Settings::default().reef;
+        assert_eq!((d.fish_count, d.fish_size, d.crab_size, d.fish_spread), (1, 0, 0, 0));
+        let mut scene = ReefScene::new(60, 20, 2.0, 7);
+        let width = scene.crab.width();
+        d.apply(&mut scene);
+        assert_eq!(scene.fish_count(), 1);
+        assert_eq!((scene.fish_scale(), scene.fish_spread(), scene.crab_scale()), (1.0, 0.0, 1.0));
+        assert!(scene.school.iter().all(|f| f.size == 1.2));
+        assert_eq!(scene.crab.width(), width);
+        // five fish half as big again, a fifth either way, the crab twice its size
+        SceneOptions { fish_count: 5, fish_size: 50, fish_spread: 20, crab_size: 100, ..d }.apply(&mut scene);
+        assert_eq!(scene.fish_count(), 5);
+        let sizes: Vec<f32> = scene.school.iter().map(|f| f.size).collect();
+        let want = [1.8, 1.8 * 1.2, 1.8 * 0.8, 1.8 * 1.1, 1.8 * 0.9];
+        assert!(sizes.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-5), "{sizes:?}");
+        assert!((scene.crab.width() - 2.0 * width).abs() < 1e-6);
+        // and back
+        d.apply(&mut scene);
+        assert!(scene.school.iter().all(|f| f.size == 1.2));
+        assert_eq!(scene.crab.width(), width);
+    }
+
+    #[test]
+    fn scene_values_read_back_in_range() {
+        assert_eq!(size_from(-500), -95);
+        assert_eq!(size_from(i32::MIN), -95);
+        assert_eq!(size_from(70), 70);
+        assert_eq!(size_from(i32::MAX), 200);
+        // a negative size is stored as its DWORD and comes back as it was
+        assert_eq!(size_from((-40i32) as u32 as i32), -40);
+        let v = SceneOptions { fish_count: 9, fish_size: -300, crab_size: 999, fish_spread: 80, ..SceneOptions::REEF }
+            .values("");
+        let get = |name: &str| v.iter().find(|(n, _)| *n == named("", name)).map(|(_, v)| *v);
+        assert_eq!(get("FishCount"), Some(5));
+        assert_eq!(get("FishSize"), Some((-95i32) as u32));
+        assert_eq!(get("CrabSize"), Some(200));
+        assert_eq!(get("FishSpread"), Some(50));
+        assert_eq!(get("OutlinedLegs"), Some(0));
+        assert_eq!(named("Tank", "Fish"), "TankFish".encode_utf16().chain([0]).collect::<Vec<_>>());
+    }
+
+    /// A store holding just `values`.
+    fn store<'a>(values: &'a [(&'a str, u32)]) -> impl Fn(&str) -> Option<u32> + 'a {
+        move |name| values.iter().find(|(n, _)| *n == name).map(|&(_, v)| v)
+    }
+
+    #[test]
+    fn the_aquarium_starts_with_the_reefs_legs() {
+        let d = Settings::default();
+        let (reef, tank) = SceneOptions::load_both(store(&[]), &d);
+        assert_eq!((reef, tank), (d.reef, d.tank));
+        // from before the aquarium: one choice of legs for both scenes
+        let (reef, tank) = SceneOptions::load_both(store(&[("OutlinedLegs", 1)]), &d);
+        assert!(reef.outlined_legs && tank.outlined_legs);
+        assert_eq!(tank, SceneOptions { outlined_legs: true, ..d.tank }, "the rest stays the aquarium's own");
+        // once it has legs of its own, those count
+        let (reef, tank) = SceneOptions::load_both(store(&[("OutlinedLegs", 1), ("TankOutlinedLegs", 0)]), &d);
+        assert!(reef.outlined_legs && !tank.outlined_legs);
+        let (reef, tank) =
+            SceneOptions::load_both(store(&[("TankOutlinedLegs", 1), ("TankFish", 1), ("TankFishCount", 9)]), &d);
+        assert!(!reef.outlined_legs && tank.outlined_legs && tank.fish && tank.fish_count == 5);
+        assert!(reef.fish == d.reef.fish && reef.fish_count == 1, "the tank's names leave the reef be");
+    }
+
+    #[test]
+    fn the_aquarium_keeps_options_of_its_own() {
+        // upstream 1.2.0's defaults: either scene at random, the tank with the crab alone
+        let d = Settings::default();
+        assert_eq!(d.scene, SceneChoice::Random);
+        assert_eq!(d.tank, SceneOptions { fish: false, ..SceneOptions::REEF });
+        for c in SceneChoice::ALL {
+            assert_eq!(SceneChoice::from_index(c.index()), c);
+        }
+        assert_eq!(SceneChoice::from_index(7), SceneChoice::Random);
+        assert_eq!(SceneChoice::Reef.kind(SceneKind::Aquarium), SceneKind::Reef);
+        assert_eq!(SceneChoice::Aquarium.kind(SceneKind::Reef), SceneKind::Aquarium);
+        assert_eq!(SceneChoice::Random.kind(SceneKind::Aquarium), SceneKind::Aquarium);
+        assert_eq!(SceneChoice::Random.kind(SceneKind::Reef), SceneKind::Reef);
+        // each scene takes its own options
+        let s = Settings { tank: SceneOptions { crab: false, fish_count: 3, ..d.tank }, ..d };
+        let mut tank = ReefScene::of_kind(SceneKind::Aquarium, 60, 20, 2.0, 7);
+        s.apply(&mut tank);
+        assert!(!tank.show_fish && !tank.show_crab && tank.fish_count() == 3);
+        let mut reef = ReefScene::new(60, 20, 2.0, 7);
+        s.apply(&mut reef);
+        assert!(reef.show_fish && reef.show_crab && reef.fish_count() == 1);
+        // saved under the reef's names with Tank in front
+        let v = s.tank.values("Tank");
+        assert!(v.iter().any(|(n, v)| *n == named("Tank", "FishCount") && *v == 3));
+        assert!(v.iter().any(|(n, v)| *n == named("", "TankCrab") && *v == 0));
+    }
+
+    #[test]
+    fn pause_on_battery_is_off_by_default() {
+        // nothing changes for anyone who had the wallpaper before the option
+        assert!(!Settings::default().pause_on_battery);
+    }
+}

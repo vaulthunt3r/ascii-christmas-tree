@@ -1,0 +1,13 @@
+# Rust and build output
+/target/
+/dist/
+
+# music generator output
+*.wav
+
+# local working notes
+CLAUDE.md
+CODEX_CHANGELOG.md
+.claude/
+Roadmap_Blocked.md
+RESEARCH.md

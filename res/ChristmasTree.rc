@@ -1,0 +1,95 @@
+// Resources of ChristmasTree.scr. VERSION_NUM and VERSION_TEXT come from
+// Cargo.toml through build.rs. No #include, so any resource compiler works.
+
+#define STRINGIFY_VERSION(x) #x
+#define VERSION_TEXT STRINGIFY_VERSION(VERSION_STR)
+#pragma code_page(65001)
+// Native dialog units scale with Segoe UI. A dropdown's height includes its open list.
+101 DIALOGEX 0, 0, 420, 265
+STYLE 0x80c808c0
+CAPTION "Рождественская ёлка"
+FONT 9, "Segoe UI"
+BEGIN
+    GROUPBOX "Музыка", -1, 8, 6, 194, 60
+    AUTOCHECKBOX "Мелодия", 1101, 16, 23, 65, 12
+    COMBOBOX 1130, 84, 21, 109, 60, 0x50210003
+    LTEXT "Громкость", -1, 16, 47, 65, 10
+    COMBOBOX 1102, 84, 43, 109, 80, 0x50210003
+    GROUPBOX "Звуки природы", -1, 8, 71, 194, 41
+    AUTOCHECKBOX "Зимний лес", 1131, 16, 88, 68, 12
+    COMBOBOX 1132, 84, 86, 109, 80, 0x50210003
+    GROUPBOX "Зимняя сцена", -1, 8, 117, 194, 115
+    LTEXT "Снегопад", -1, 16, 133, 65, 10
+    COMBOBOX 1103, 84, 129, 109, 80, 0x50210003
+    LTEXT "Ветер", -1, 16, 154, 65, 10
+    COMBOBOX 1107, 84, 150, 109, 80, 0x50210003
+    LTEXT "Пролёт Санты", -1, 16, 175, 66, 10
+    COMBOBOX 1104, 84, 171, 109, 80, 0x50210003
+    AUTOCHECKBOX "Снеговик", 1105, 16, 194, 65, 12
+    LTEXT "Лесные звери", -1, 16, 215, 65, 10
+    AUTOCHECKBOX "Белка", 1135, 84, 213, 36, 12
+    AUTOCHECKBOX "Лиса", 1136, 122, 213, 35, 12
+    AUTOCHECKBOX "Заяц", 1137, 160, 213, 35, 12
+    GROUPBOX "Гирлянда", -1, 209, 6, 203, 116
+    LTEXT "Палитра", -1, 218, 25, 57, 10
+    COMBOBOX 1110, 278, 21, 125, 90, 0x50210003
+    LTEXT "Цвета ламп", -1, 218, 48, 58, 10
+    CONTROL "Цвет лампы 1", 1120, "Button", 0x5001000b, 278, 43, 23, 15
+    CONTROL "Цвет лампы 2", 1121, "Button", 0x5001000b, 304, 43, 23, 15
+    CONTROL "Цвет лампы 3", 1122, "Button", 0x5001000b, 330, 43, 23, 15
+    CONTROL "Цвет лампы 4", 1123, "Button", 0x5001000b, 356, 43, 23, 15
+    CONTROL "Цвет лампы 5", 1124, "Button", 0x5001000b, 382, 43, 21, 15
+    LTEXT "Режим", -1, 218, 72, 57, 10
+    COMBOBOX 1111, 278, 68, 125, 85, 0x50210003
+    LTEXT "Скорость", -1, 218, 95, 57, 10
+    COMBOBOX 1112, 278, 91, 125, 85, 0x50210003
+    GROUPBOX "Звёзды и небо", -1, 209, 127, 203, 85
+    LTEXT "На макушке", -1, 218, 144, 83, 11
+    CONTROL "Цвет звезды на макушке", 1125, "Button", 0x5001000b, 316, 140, 87, 15
+    LTEXT "В небе", -1, 218, 164, 83, 11
+    CONTROL "Цвет звёзд в небе", 1126, "Button", 0x5001000b, 316, 160, 87, 15
+    AUTOCHECKBOX "Сияние и мерцание звёзд", 1134, 218, 189, 177, 12
+    PUSHBUTTON "Предпросмотр", 1106, 8, 239, 82, 18
+    PUSHBUTTON "Сбросить настройки", 1133, 96, 239, 99, 18
+    DEFPUSHBUTTON "ОК", 1, 296, 239, 55, 18
+    PUSHBUTTON "Отмена", 2, 357, 239, 55, 18
+END
+1 ICON "ChristmasTree.ico"
+
+// RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID
+1 24 "ChristmasTree.manifest"
+
+// String 1 is the name the Screen Saver Settings list shows.
+STRINGTABLE
+BEGIN
+    1 "ASCII Christmas Tree"
+END
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUM
+PRODUCTVERSION VERSION_NUM
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "ASCII Christmas Tree"
+            VALUE "FileDescription", "ASCII Christmas Tree"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "InternalName", "ChristmasTree"
+            VALUE "LegalCopyright", "Copyright (c) 2026 SysAdminDoc and a0s. MIT License."
+            VALUE "OriginalFilename", "ChristmasTree.scr"
+            VALUE "ProductName", "ASCII Christmas Tree"
+            VALUE "ProductVersion", VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
