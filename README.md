@@ -10,7 +10,7 @@ A winter forest drawn in animated ASCII for Windows 10 and 11. Five strands of l
 
 [Download the legacy x86 screen saver](https://github.com/vaulthunt3r/ascii-christmas-tree/releases/download/v1.2.0-legacy.1/ChristmasTree-Legacy-x86.scr) for an SSE2-capable PC. This build targets Windows XP SP3 (32-bit) and Windows 7 SP1 (32-bit or 64-bit). It uses the same animated tree, lights, snow, sleigh, and animals. GDI draws the scene and waveOut plays the two original melodies and forest ambience from embedded PCM audio. The settings dialog is in English.
 
-The x86 binary uses PE subsystem 5.1. Full screen, windowed mode, the Control Panel preview, and the settings dialog were exercised on Windows 11 under WOW64. Testing on XP and Windows 7 is still pending.
+The x86 binary uses PE subsystem 5.1. Full screen, windowed mode, the Control Panel preview, and the settings dialog were exercised on Windows 11 under WOW64. A user tested the legacy build on Windows XP and confirmed that the screen saver runs. Windows 7 compatibility is still unverified.
 
 ## Run and install on Windows 10 or 11
 
